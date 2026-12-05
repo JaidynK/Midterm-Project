@@ -15,4 +15,3 @@ PASS - Duplicate course rejected
 PASS - Incomplete record rejected
 PASS - File write failure handled
 Total: 16/16 passed
-PASS - Record path is next to JAR from a different working directory.
