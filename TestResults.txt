@@ -1,0 +1,18 @@
+PASS - Blank information rejected
+PASS - Invalid student ID rejected
+PASS - Invalid student name rejected
+PASS - CS101 has no prerequisites
+PASS - CS102 requires CS101
+PASS - CS102 after CS101 is eligible
+PASS - CS250 shows both missing courses
+PASS - CS250 with both prerequisites is eligible
+PASS - Already completed course detected
+PASS - Missing record handled
+PASS - Record written with leading-zero ID
+PASS - Record loaded correctly
+PASS - Invalid course rejected without changing form
+PASS - Duplicate course rejected
+PASS - Incomplete record rejected
+PASS - File write failure handled
+Total: 16/16 passed
+PASS - Record path is next to JAR from a different working directory.
