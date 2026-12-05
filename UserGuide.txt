@@ -1,13 +1,13 @@
 Course Registration Checker
-COSC 112 - Project 10
+Comp Sci Class 12pm - Project 10
 
 What it does
 This program checks if a student has completed the prerequisites for a course.
 The courses are examples, not the official Bowie State course catalog.
 
 How to run it
-1. Double click the .jar
-2. Run: java -jar CourseEligibilityChecker.jar
+1. Double click the run button
+2. Run: java CourseEligibilityChecker.js
 
 To compile the source code yourself with the JDK:
     javac CourseEligibilityChecker.java
@@ -22,7 +22,4 @@ How to use it
 6. Click Save record to save your name, ID and completed courses.
 7. Click Load record to get the last saved record back.
 
-The program saves one student at a time in StudentRecord.txt in the
-same folder as the JAR (or the working folder when running compiled source).
-Saving again replaces the old record.
 Use sample student information when testing. The file is plain text.
