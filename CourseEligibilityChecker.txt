@@ -1,0 +1,256 @@
+import javax.swing.*;
+import java.awt.*;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class CourseEligibilityChecker extends JFrame {
+
+    // My example courses and prerequisites
+    private final String[] codes = {
+            "CS101", "CS102", "CS201",
+            "MATH101", "MATH201", "CS250"
+    };
+
+    private final String[] names = {
+            "Introduction to Programming",
+            "Programming II",
+            "Data Structures",
+            "College Algebra",
+            "Calculus I",
+            "Discrete Structures"
+    };
+
+    private final String[][] prerequisites = {
+            {},
+            {"CS101"},
+            {"CS102"},
+            {},
+            {"MATH101"},
+            {"CS102", "MATH101"}
+    };
+
+    private final JTextField name = new JTextField();
+    private final JTextField id = new JTextField();
+    private final JCheckBox[] completed = new JCheckBox[codes.length];
+    private final JComboBox<String> course = new JComboBox<>();
+    private final JTextArea result = new JTextArea(8, 35);
+    private final File record = new File("StudentRecord.txt");
+
+    public CourseEligibilityChecker() {
+        super("Course Registration Checker");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        // The Student info
+        JPanel info = new JPanel(new GridLayout(2, 2, 5, 5));
+
+        info.add(new JLabel("Student name:"));
+        info.add(name);
+        info.add(new JLabel("Student ID:"));
+        info.add(id);
+
+        panel.add(info);
+
+        // Add courses to the checklist and dropdown
+        JPanel list = new JPanel(new GridLayout(0, 1));
+        list.setBorder(BorderFactory.createTitledBorder("Completed courses"));
+
+        for (int i = 0; i < codes.length; i++) {
+            String label = codes[i] + " - " + names[i];
+
+            completed[i] = new JCheckBox(label);
+            list.add(completed[i]);
+            course.addItem(label);
+        }
+
+        panel.add(list);
+        panel.add(new JLabel("Course you want to take:"));
+        panel.add(course);
+
+        // Buttons
+        JButton check = new JButton("Check eligibility");
+        JButton save = new JButton("Save record");
+        JButton load = new JButton("Load record");
+
+        check.addActionListener(e -> checkEligibility());
+        save.addActionListener(e -> saveRecord());
+        load.addActionListener(e -> loadRecord());
+
+        JPanel buttons = new JPanel();
+
+        buttons.add(check);
+        buttons.add(save);
+        buttons.add(load);
+
+        panel.add(buttons);
+
+        // Display results
+        result.setEditable(false);
+        result.setLineWrap(true);
+        result.setWrapStyleWord(true);
+        result.setText("Enter your information and choose a course.\nSample catalog only.");
+
+        panel.add(new JScrollPane(result));
+
+        add(panel);
+        pack();
+        setLocationRelativeTo(null);
+    }
+
+    // Check if the name and ID are valid
+    private boolean validStudent(String studentName, String studentId) {
+        return studentName.matches("\\p{L}[\\p{L} .'-]{0,79}")
+                && studentId.matches("[0-9]{1,20}");
+    }
+
+    private boolean checkInput() {
+        if (!validStudent(name.getText().trim(), id.getText().trim())) {
+            result.setText("Enter a valid name and student ID (numbers only).");
+            return false;
+        }
+
+        return true;
+    }
+
+    // Get the courses the student selected
+    private ArrayList<String> getCompleted() {
+        ArrayList<String> passed = new ArrayList<>();
+
+        for (int i = 0; i < completed.length; i++) {
+            if (completed[i].isSelected()) {
+                passed.add(codes[i]);
+            }
+        }
+
+        return passed;
+    }
+
+    // Check if the student meets the prerequisites
+    private void checkEligibility() {
+        if (!checkInput()) {
+            return;
+        }
+
+        int index = course.getSelectedIndex();
+
+        ArrayList<String> passed = getCompleted();
+        ArrayList<String> missing = new ArrayList<>();
+
+        for (String required : prerequisites[index]) {
+            if (!passed.contains(required)) {
+                missing.add(required);
+            }
+        }
+
+        String message = "Course: " + codes[index]
+                + " - " + names[index] + "\n\n";
+
+        if (passed.contains(codes[index])) {
+            message += "Already completed.\n"
+                    + "Recommendation: Pick another course.";
+
+        } else if (missing.isEmpty()) {
+            message += "ELIGIBLE\n"
+                    + "Missing prerequisites: None\n"
+                    + "Recommendation: You can register based on these prerequisites.";
+
+        } else {
+            message += "NOT ELIGIBLE\n"
+                    + "Missing prerequisites: "
+                    + String.join(", ", missing)
+                    + "\nRecommendation: Complete the missing courses first.";
+        }
+
+        result.setText(message);
+    }
+
+    // Save student information to a text file
+    private void saveRecord() {
+        if (!checkInput()) {
+            return;
+        }
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(record))) {
+
+            writer.write(name.getText().trim());
+            writer.newLine();
+
+            writer.write(id.getText().trim());
+            writer.newLine();
+
+            for (String code : getCompleted()) {
+                writer.write(code);
+                writer.newLine();
+            }
+
+            result.setText("Student record saved to StudentRecord.txt.");
+
+        } catch (IOException | SecurityException e) {
+            result.setText("Could not save the record. Check file permissions.");
+        }
+    }
+
+    // Load saved student information
+    private void loadRecord() {
+
+        try (Scanner file = new Scanner(record)) {
+
+            String savedName = file.hasNextLine()
+                    ? file.nextLine().trim() : "";
+
+            String savedId = file.hasNextLine()
+                    ? file.nextLine().trim() : "";
+
+            ArrayList<String> passed = new ArrayList<>();
+
+            if (!validStudent(savedName, savedId)) {
+                result.setText("The saved name or ID is invalid.");
+                return;
+            }
+
+            while (file.hasNextLine()) {
+                String code = file.nextLine().trim();
+                boolean found = false;
+
+                for (String validCode : codes) {
+                    if (validCode.equals(code)) {
+                        found = true;
+                    }
+                }
+
+                if (!found || passed.contains(code)) {
+                    result.setText("Invalid or duplicate course in the saved record.");
+                    return;
+                }
+
+                passed.add(code);
+            }
+
+            if (file.ioException() != null) {
+                throw file.ioException();
+            }
+
+            name.setText(savedName);
+            id.setText(savedId);
+
+            for (int i = 0; i < codes.length; i++) {
+                completed[i].setSelected(passed.contains(codes[i]));
+            }
+
+            result.setText("Record loaded. Choose a course and check eligibility.");
+
+        } catch (IOException | SecurityException e) {
+            result.setText("Could not load StudentRecord.txt. Save a record first or check the file.");
+        }
+    }
+
+    // Start the application
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() ->
+                new CourseEligibilityChecker().setVisible(true));
+    }
+}
